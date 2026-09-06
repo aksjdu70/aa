@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SiteCoin claim</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: #f3f7ff; color: #172554; }
+      main { width: min(90%, 32rem); box-sizing: border-box; padding: 2.5rem; border-radius: 1rem; background: white; box-shadow: 0 12px 35px #1725541f; text-align: center; }
+      h1 { margin-top: 0; } #status { line-height: 1.6; } .success { color: #166534; } .error { color: #b91c1c; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>SiteCoin</h1>
+      <p id="status" aria-live="polite">Checking your NFC reward…</p>
+    </main>
+    <script>
+      const status = document.getElementById('status');
+      const token = new URLSearchParams(window.location.search).get('token');
+
+      async function claim() {
+        if (!token) {
+          status.className = 'error';
+          status.textContent = 'This link is missing its claim token.';
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/claim?token=${encodeURIComponent(token)}`);
+          const result = await response.json();
+          if (!response.ok || !result.success) throw new Error(result.message);
+
+          status.className = 'success';
+          status.textContent = `Success! You earned ${result.earned} SiteCoins. Your new balance is ${result.balance} SiteCoins.`;
+        } catch (error) {
+          status.className = 'error';
+          status.textContent = error.message || 'Your reward could not be claimed. Please try again.';
+        }
+      }
+
+      claim();
+    </script>
+  </body>
+</html>
